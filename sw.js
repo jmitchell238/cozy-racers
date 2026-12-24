@@ -1,5 +1,5 @@
 // Cozy Racers — bump with GAME_VERSION in js/config.js
-const CACHE = 'cozy-racers-1.3.001';
+const CACHE = 'cozy-racers-1.3.002';
 
 const ASSETS = [
   './',
@@ -48,7 +48,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && /^cozy-racers-\d/.test(k)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

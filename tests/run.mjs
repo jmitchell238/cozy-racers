@@ -621,6 +621,30 @@ section('SW ASSETS list');
   }
 }
 
+section('sw cache cleanup');
+{
+  const src = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const current = src.match(/const CACHE = '([^']+)'/)[1];
+  const kept = [current, 'arcade-hub-0.0.001', 'blockbound-1.9.164', 'bottle-sort-0.0.001', 'cozy-racers-extra-1.0.000', 'someone-else'];
+  const names = new Set(['cozy-racers-0.0.001', ...kept]);
+  const handlers = {};
+  vm.runInNewContext(src, {
+    self: {
+      addEventListener: (type, fn) => { handlers[type] = fn; },
+      clients: { claim: () => Promise.resolve() },
+    },
+    caches: {
+      keys: () => Promise.resolve([...names]),
+      delete: (k) => Promise.resolve(names.delete(k)),
+    },
+  });
+  let done;
+  handlers.activate({ waitUntil: (p) => { done = p; } });
+  await done;
+  assert(!names.has('cozy-racers-0.0.001'), 'activate deletes an older cache of this game');
+  for (const k of kept) assert(names.has(k), `activate keeps ${k}`);
+}
+
 // =====================================================================
 console.log('\n');
 if (failed) {
